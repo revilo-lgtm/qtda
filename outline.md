@@ -121,7 +121,7 @@
 **5.1. Quản lý truyền thông**
 
 * **Các bên liên quan và nhu cầu thông tin:** Bảng kế hoạch truyền thông (ai nhận gì, tần suất, phương thức)  
-* **Công cụ truyền thông:** Email, Zalo, Google Meet, Trello, GitHub  
+* **Công cụ truyền thông:** Email, Zalo, Google Meet, Microsoft Project, GitHub  
 * **Báo cáo và biên bản:** Báo cáo tiến độ tuần, biên bản họp
 
 **5.2. Quản lý rủi ro**
