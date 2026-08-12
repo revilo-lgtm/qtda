@@ -13,9 +13,9 @@ Các bên liên quan chính đã được liệt kê tại mục 2.2, gồm: Ch�
 | Bên liên quan | Nhu cầu thông tin chính | Người cung cấp | Tần suất | Phương thức | Mục đích |
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | Chủ cửa hàng (PO/Sponsor) | Tiến độ Sprint, ngân sách đã sử dụng, rủi ro nổi bật, sản phẩm demo cần nghiệm thu | PM | Hàng tuần và cuối mỗi Sprint | Google Meet, Email, Zalo | Phê duyệt, ưu tiên backlog, quyết định thay đổi |
-| Quản lý dự án (PM) | Trạng thái công việc, rào cản kỹ thuật, kết quả kiểm thử, chi phí phát sinh | Dev, Tester, Designer | Hàng ngày (họp standup ngắn) và hàng tuần | Zalo nhóm, Trello, Google Meet | Điều phối nguồn lực, cập nhật kế hoạch |
-| Đội phát triển (Dev, Designer) | Yêu cầu đã ưu tiên, phản hồi UAT, tiêu chuẩn coding/.NET, lịch review | PO, PM, Tester | Theo Sprint và khi có thay đổi | Trello, GitHub, Google Meet | Thực hiện đúng phạm vi và chất lượng |
-| Tester/QA | Phiên bản build cần kiểm thử, tiêu chí chấp nhận, danh sách lỗi đã sửa | Dev, PM | Theo chu kỳ kiểm thử trong Sprint | Trello, GitHub Issues, Email | Lập test case, xác nhận kết quả |
+| Quản lý dự án (PM) | Trạng thái công việc, rào cản kỹ thuật, kết quả kiểm thử, chi phí phát sinh | Dev, Tester, Designer | Hàng ngày (họp standup ngắn) và hàng tuần | Zalo nhóm, Microsoft Project, Google Meet | Điều phối nguồn lực, cập nhật kế hoạch |
+| Đội phát triển (Dev, Designer) | Yêu cầu đã ưu tiên, phản hồi UAT, tiêu chuẩn coding/.NET, lịch review | PO, PM, Tester | Theo Sprint và khi có thay đổi | Microsoft Project, GitHub, Google Meet | Thực hiện đúng phạm vi và chất lượng |
+| Tester/QA | Phiên bản build cần kiểm thử, tiêu chí chấp nhận, danh sách lỗi đã sửa | Dev, PM | Theo chu kỳ kiểm thử trong Sprint | Microsoft Project, GitHub Issues, Email | Lập test case, xác nhận kết quả |
 | Nhân viên cửa hàng | Cách dùng Admin (sản phẩm, đơn hàng, tồn kho), lịch đào tạo | PM, Dev | Giai đoạn bàn giao và hỗ trợ sau triển khai | Google Meet, tài liệu hướng dẫn | Vận hành hệ thống sau triển khai chính thức |
 | Nhà cung cấp hosting/domain | Yêu cầu môi trường (Windows Hosting, SQL Server), sự cố hạ tầng | PM, Dev | Khi đăng ký/triển khai hoặc khi sự cố | Email, cổng hỗ trợ nhà cung cấp | Bảo đảm website online ổn định |
 | Khách hàng cuối | Thông báo đơn hàng, trạng thái giao hàng (qua hệ thống) | Hệ thống website | Theo từng giao dịch | Email hệ thống (theo luồng đặt hàng đã thiết kế tại Chương 3) | Xác nhận đơn và theo dõi giao nhận |
@@ -33,12 +33,12 @@ Dự án sử dụng bộ công cụ gọn, chi phí thấp, phù hợp nhóm nh
 | Email | Trao đổi chính thức, lưu vết phê duyệt | Báo cáo tuần, đề xuất chi phí trên 1.000.000 VND (theo quy trình phê duyệt tại mục 4.1.3), biên bản nghiệm thu, liên hệ nhà cung cấp hosting/domain |
 | Zalo | Trao đổi nhanh nội bộ và với Chủ shop | Nhắc việc hằng ngày, thông báo rào cản khẩn, chia sẻ link họp và cập nhật ngắn về tiến độ |
 | Google Meet | Họp trực tuyến | Họp standup ngắn, Sprint Review/Demo, Sprint Retrospective, họp xử lý rủi ro hoặc thay đổi phạm vi |
-| Trello | Quản lý backlog và theo dõi công việc | Product Backlog, Sprint Backlog, cột trạng thái (To Do / Doing / Done), gắn người phụ trách theo bảng phân công nhân sự mục 2.4 |
+| Microsoft Project | Quản lý lịch trình và theo dõi tiến độ công việc | Danh sách công việc theo WBS, biểu đồ Gantt, phần trăm hoàn thành, phân công nguồn lực theo bảng phân công nhân sự mục 2.4 (thống nhất với mục 3.2 và 4.2) |
 | GitHub | Quản lý mã nguồn và phối hợp kỹ thuật | Repository ASP.NET MVC, Pull Request, code review, Issues theo dõi lỗi; hỗ trợ quy trình merge vào nhánh develop sau khi khắc phục vấn đề mức Cao (theo biên bản đánh giá chất lượng mã nguồn tại phần quản lý chất lượng) |
 
 *Bảng 5.2: Công cụ truyền thông và phối hợp*
 
-Nguyên tắc sử dụng: thông tin quyết định và phê duyệt phải có bản ghi trên Email hoặc biên bản họp; trao đổi kỹ thuật và trạng thái công việc ưu tiên Trello/GitHub; Zalo chỉ dùng cho thông tin ngắn, không thay thế tài liệu chính thức. Cách phân tầng này giúp giảm nhiễu thông tin nhưng vẫn giữ tốc độ phản hồi cần thiết với mô hình Agile.
+Nguyên tắc sử dụng: thông tin quyết định và phê duyệt phải có bản ghi trên Email hoặc biên bản họp; trao đổi kỹ thuật và trạng thái công việc ưu tiên Microsoft Project/GitHub; Zalo chỉ dùng cho thông tin ngắn, không thay thế tài liệu chính thức. Cách phân tầng này giúp giảm nhiễu thông tin nhưng vẫn giữ tốc độ phản hồi cần thiết với mô hình Agile.
 
 **5.1.3. Báo cáo và biên bản**
 
@@ -59,7 +59,7 @@ Mẫu khung báo cáo tuần:
 | Mục | Nội dung điền |
 | :---- | :---- |
 | Tuần báo cáo / Sprint | Ví dụ: Tuần 5 / Sprint 2 (theo lịch Sprint tại mục 2.4) |
-| Công việc hoàn thành | Liệt kê theo mã WBS hoặc thẻ Trello |
+| Công việc hoàn thành | Liệt kê theo mã WBS hoặc tên công việc trên Microsoft Project |
 | Công việc chậm / rào cản | Mô tả nguyên nhân và người xử lý |
 | Ngân sách tuần | Chi thực tế / kế hoạch; mức chênh lệch (%) theo bảng 4.4 |
 | Rủi ro cần lưu ý | Mã rủi ro, mức độ, hành động |
@@ -69,7 +69,7 @@ Mẫu khung báo cáo tuần:
 
 **b) Biên bản họp**
 
-Các cuộc họp có quyết định (Sprint Planning, Sprint Review, họp thay đổi phạm vi, họp xử lý rủi ro mức Cao) đều lập biên bản. Biên bản ghi: thời gian, thành phần tham dự, nội dung thảo luận, quyết định, hành động tiếp theo, người phụ trách và hạn hoàn thành. Biên bản được lưu trên Email nhóm và đính kèm liên kết Trello/GitHub liên quan. Đối với UAT và nghiệm thu, biên bản nghiệm thu (sản phẩm bàn giao của gói WBS 6.4) là căn cứ bàn giao chính thức.
+Các cuộc họp có quyết định (Sprint Planning, Sprint Review, họp thay đổi phạm vi, họp xử lý rủi ro mức Cao) đều lập biên bản. Biên bản ghi: thời gian, thành phần tham dự, nội dung thảo luận, quyết định, hành động tiếp theo, người phụ trách và hạn hoàn thành. Biên bản được lưu trên Email nhóm và đính kèm liên kết Microsoft Project/GitHub liên quan. Đối với UAT và nghiệm thu, biên bản nghiệm thu (sản phẩm bàn giao của gói WBS 6.4) là căn cứ bàn giao chính thức.
 
 Việc duy trì báo cáo tuần và biên bản họp tạo vòng phản hồi khép kín: thông tin từ thực thi được chuyển thành quyết định của PO/Sponsor, rồi cập nhật lại backlog và kế hoạch nguồn lực, giảm nguy cơ mở rộng phạm vi không kiểm soát (scope creep) đã được cảnh báo khi xác định phạm vi tại Chương 3.
 
@@ -169,7 +169,7 @@ Cơ chế giám sát cụ thể:
 
 1. Rà soát danh mục rủi ro trong họp tuần và cuối mỗi Sprint: cập nhật điểm xác suất/tác động, trạng thái (Mở / Đang xử lý / Đã đóng / Phát sinh mới).
 2. Gắn rủi ro Cao (R01, R03, R07) vào báo cáo tiến độ tuần gửi Chủ shop.
-3. Khi có sự kiện kích hoạt như chậm đường găng, lỗi tích hợp thanh toán, hoặc đề xuất thay đổi phạm vi lớn, PM triệu tập họp ngắn, ghi biên bản và cập nhật Trello/GitHub tương ứng.
+3. Khi có sự kiện kích hoạt như chậm đường găng, lỗi tích hợp thanh toán, hoặc đề xuất thay đổi phạm vi lớn, PM triệu tập họp ngắn, ghi biên bản và cập nhật Microsoft Project/GitHub tương ứng.
 4. Sau triển khai production, duy trì theo dõi R05, R07, R08 trong giai đoạn hỗ trợ 1-2 tuần (WBS 7.4), vì đây là lúc dữ liệu thật và giao dịch khách hàng bắt đầu phát sinh.
 5. Mọi rủi ro đã đóng vẫn được lưu trong sổ đăng ký rủi ro để phục vụ bàn giao; các hướng mở rộng sau này (ứng dụng di động, thanh toán thẻ quốc tế) không đưa vào phạm vi hiện tại vì đã được loại trừ khi xác định phạm vi.
 
@@ -185,4 +185,4 @@ Mẫu theo dõi nhanh trong sổ đăng ký rủi ro:
 
 **Kết luận chương 5**
 
-Chương 5 đã thiết lập kế hoạch truyền thông gắn với các bên liên quan và ma trận RACI, xác định bộ công cụ Email, Zalo, Google Meet, Trello, GitHub cùng chế độ báo cáo tuần và biên bản họp. Đồng thời, chương đã xây dựng danh mục rủi ro phù hợp thực tiễn dự án HOALYLY.vn, đánh giá định tính bằng ma trận xác suất - tác động, đề xuất chiến lược ứng phó và cơ chế giám sát định kỳ. Các nội dung này bổ sung lớp kiểm soát cho phạm vi, tiến độ, chi phí và chất lượng đã trình bày ở các chương trước, giúp dự án duy trì sự thống nhất thông tin và chủ động trước biến động trong quá trình triển khai website trên nền tảng .NET.
+Chương 5 đã thiết lập kế hoạch truyền thông gắn với các bên liên quan và ma trận RACI, xác định bộ công cụ Email, Zalo, Google Meet, Microsoft Project, GitHub cùng chế độ báo cáo tuần và biên bản họp. Đồng thời, chương đã xây dựng danh mục rủi ro phù hợp thực tiễn dự án HOALYLY.vn, đánh giá định tính bằng ma trận xác suất - tác động, đề xuất chiến lược ứng phó và cơ chế giám sát định kỳ. Các nội dung này bổ sung lớp kiểm soát cho phạm vi, tiến độ, chi phí và chất lượng đã trình bày ở các chương trước, giúp dự án duy trì sự thống nhất thông tin và chủ động trước biến động trong quá trình triển khai website trên nền tảng .NET.
