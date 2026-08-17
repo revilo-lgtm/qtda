@@ -10,9 +10,11 @@ from pathlib import Path
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
+from docx.text.run import Run
 
 BASE_DIR = Path(__file__).resolve().parent
 SOURCE = BASE_DIR / "thanh-toan-dien-tu.md"
@@ -40,6 +42,32 @@ def set_font(run, size=BODY, bold=False, italic=False):
 
 
 SEGMENT = re.compile(r"(\*\*.+?\*\*|(?<!\*)\*[^*]+?\*(?!\*))")
+URL = re.compile(r"https?://[^\s]+")
+
+
+def add_link(paragraph, url, size):
+    """Underlined, still-black run that Word opens as an external link."""
+    node = OxmlElement("w:hyperlink")
+    node.set(qn("r:id"), paragraph.part.relate_to(url, RT.HYPERLINK, is_external=True))
+    element = OxmlElement("w:r")
+    node.append(element)
+    paragraph._p.append(node)
+    run = Run(element, paragraph)
+    run.text = url
+    set_font(run, size)
+    run.font.underline = True
+
+
+def write_plain(paragraph, text, size, bold, italic):
+    position = 0
+    for match in URL.finditer(text):
+        url = match.group().rstrip(".,;:)")
+        if position < match.start():
+            set_font(paragraph.add_run(text[position:match.start()]), size, bold, italic)
+        add_link(paragraph, url, size)
+        position = match.start() + len(url)
+    if position < len(text):
+        set_font(paragraph.add_run(text[position:]), size, bold, italic)
 
 
 def write(paragraph, text, size=BODY, bold=False):
@@ -47,25 +75,28 @@ def write(paragraph, text, size=BODY, bold=False):
         if not part:
             continue
         if part.startswith("**") and part.endswith("**"):
-            set_font(paragraph.add_run(part[2:-2]), size, bold=True)
+            write_plain(paragraph, part[2:-2], size, True, False)
         elif part.startswith("*") and part.endswith("*"):
-            set_font(paragraph.add_run(part[1:-1]), size, bold=bold, italic=True)
+            write_plain(paragraph, part[1:-1], size, bold, True)
         else:
-            set_font(paragraph.add_run(part), size, bold=bold)
+            write_plain(paragraph, part, size, bold, False)
 
 
 def para(doc, text, *, size=BODY, bold=False, align=WD_ALIGN_PARAGRAPH.JUSTIFY,
-         indent=None, hanging=False, before=0, after=6, spacing=1.4):
+         indent=None, hanging=None, before=0, after=6, spacing=1.4,
+         keep_with_next=False):
     paragraph = doc.add_paragraph()
     fmt = paragraph.paragraph_format
     fmt.alignment = align
     fmt.space_before = Pt(before)
     fmt.space_after = Pt(after)
     fmt.line_spacing = spacing
+    fmt.keep_with_next = keep_with_next
     if hanging:
-        # Wrapped lines line up under the text, not under the marker.
-        fmt.left_indent = Cm(1)
-        fmt.first_line_indent = Cm(-0.5)
+        # Wrapped lines line up under the text, not under the marker, which
+        # needs a wider gutter once the reference numbers reach two digits.
+        fmt.left_indent = Cm(0.5 + hanging)
+        fmt.first_line_indent = Cm(-hanging)
     elif indent is not None:
         fmt.first_line_indent = indent
     write(paragraph, text, size=size, bold=bold)
@@ -166,17 +197,22 @@ def build():
 
         if line.startswith("### "):
             para(doc, line[4:], bold=True, align=WD_ALIGN_PARAGRAPH.LEFT,
-                 before=8, after=4, spacing=1.15)
+                 before=8, after=4, spacing=1.15, keep_with_next=True)
         elif line.startswith("## "):
             para(doc, line[3:], size=Pt(13.5), bold=True,
-                 align=WD_ALIGN_PARAGRAPH.LEFT, before=12, after=6, spacing=1.15)
+                 align=WD_ALIGN_PARAGRAPH.LEFT, before=12, after=6, spacing=1.15,
+                 keep_with_next=True)
         elif line.startswith("# "):
             para(doc, line[2:], size=Pt(15), bold=True,
                  align=WD_ALIGN_PARAGRAPH.CENTER, after=4, spacing=1.15)
+        elif re.fullmatch(r"\*\*.+\*\*", line):
+            para(doc, line, align=WD_ALIGN_PARAGRAPH.LEFT, before=8, after=3,
+                 spacing=1.15, keep_with_next=True)
         elif re.match(r"^\d+\.\s", line):
-            para(doc, line, hanging=True, after=3)
+            # Reference entries: left aligned so the long URLs are not stretched.
+            para(doc, line, align=WD_ALIGN_PARAGRAPH.LEFT, hanging=0.9, after=4)
         elif line.startswith("- "):
-            para(doc, f"\u2022 {line[2:]}", hanging=True, after=3)
+            para(doc, f"\u2022 {line[2:]}", hanging=0.5, after=3)
         elif i > 0 and lines[i - 1].strip().startswith("# "):
             para(doc, line, align=WD_ALIGN_PARAGRAPH.CENTER, after=12, spacing=1.15)
         else:
