@@ -1,94 +1,75 @@
-"""Render thanh-toan-dien-tu-so-sanh.md into a Word document.
+"""Render thanh-toan-dien-tu.md into a plain Word document.
 
-Shares the markdown subset parser conventions with build_pdf.py so the two
-outputs stay in sync. Body text is Times New Roman 13pt, headings are bold.
+Deliberately plain: black text, Times New Roman 13pt, bold headings, simple
+grid tables, no colours and no per section page breaks.
 """
 
 import re
 from pathlib import Path
 
 from docx import Document
-from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Cm, Pt, RGBColor
+from docx.shared import Cm, Pt
 
 BASE_DIR = Path(__file__).resolve().parent
-SOURCE = BASE_DIR / "thanh-toan-dien-tu-so-sanh.md"
-OUTPUT = BASE_DIR / "thanh-toan-dien-tu-so-sanh.docx"
+SOURCE = BASE_DIR / "thanh-toan-dien-tu.md"
+OUTPUT = BASE_DIR / "thanh-toan-dien-tu.docx"
 
 FONT = "Times New Roman"
-BODY_SIZE = Pt(13)
-TABLE_SIZE = Pt(10.5)
-ACCENT = RGBColor(0x1F, 0x38, 0x64)
-HEADER_FILL = "DCE6F1"
-STRIPE_FILL = "F4F7FB"
+BODY = Pt(13)
+CELL = Pt(11)
 
 
-def set_run_font(run, size=BODY_SIZE, bold=False, italic=False, color=None):
+def set_font(run, size=BODY, bold=False, italic=False):
     run.font.name = FONT
     run.font.size = size
     run.bold = bold
     run.italic = italic
-    if color is not None:
-        run.font.color.rgb = color
-    # Word needs the complex script and east asian slots set explicitly,
-    # otherwise Vietnamese diacritics can fall back to another face.
+    # Word needs every font slot set, otherwise Vietnamese diacritics can
+    # fall back to a different face.
     rpr = run._element.get_or_add_rPr()
     rfonts = rpr.find(qn("w:rFonts"))
     if rfonts is None:
         rfonts = OxmlElement("w:rFonts")
         rpr.append(rfonts)
-    for attr in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
-        rfonts.set(qn(attr), FONT)
-
-
-def shade(cell, fill):
-    shd = OxmlElement("w:shd")
-    shd.set(qn("w:val"), "clear")
-    shd.set(qn("w:color"), "auto")
-    shd.set(qn("w:fill"), fill)
-    cell._tc.get_or_add_tcPr().append(shd)
-
-
-def add_page_numbers(section):
-    paragraph = section.footer.paragraphs[0]
-    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
-
-    begin = OxmlElement("w:fldChar")
-    begin.set(qn("w:fldCharType"), "begin")
-    instr = OxmlElement("w:instrText")
-    instr.set(qn("xml:space"), "preserve")
-    instr.text = "PAGE"
-    end = OxmlElement("w:fldChar")
-    end.set(qn("w:fldCharType"), "end")
-
-    run = paragraph.add_run()
-    set_run_font(run, size=Pt(10.5))
-    run._element.append(begin)
-    run._element.append(instr)
-    run._element.append(end)
+    for slot in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+        rfonts.set(qn(slot), FONT)
 
 
 SEGMENT = re.compile(r"(\*\*.+?\*\*|(?<!\*)\*[^*]+?\*(?!\*))")
 
 
-def add_rich_text(paragraph, text, size=BODY_SIZE, bold=False, color=None):
-    """Write text into a paragraph, honouring **bold** and *italic* spans."""
+def write(paragraph, text, size=BODY, bold=False):
     for part in SEGMENT.split(text):
         if not part:
             continue
         if part.startswith("**") and part.endswith("**"):
-            run = paragraph.add_run(part[2:-2])
-            set_run_font(run, size=size, bold=True, color=color)
+            set_font(paragraph.add_run(part[2:-2]), size, bold=True)
         elif part.startswith("*") and part.endswith("*"):
-            run = paragraph.add_run(part[1:-1])
-            set_run_font(run, size=size, bold=bold, italic=True, color=color)
+            set_font(paragraph.add_run(part[1:-1]), size, bold=bold, italic=True)
         else:
-            run = paragraph.add_run(part)
-            set_run_font(run, size=size, bold=bold, color=color)
+            set_font(paragraph.add_run(part), size, bold=bold)
+
+
+def para(doc, text, *, size=BODY, bold=False, align=WD_ALIGN_PARAGRAPH.JUSTIFY,
+         indent=None, hanging=False, before=0, after=6, spacing=1.4):
+    paragraph = doc.add_paragraph()
+    fmt = paragraph.paragraph_format
+    fmt.alignment = align
+    fmt.space_before = Pt(before)
+    fmt.space_after = Pt(after)
+    fmt.line_spacing = spacing
+    if hanging:
+        # Wrapped lines line up under the text, not under the marker.
+        fmt.left_indent = Cm(1)
+        fmt.first_line_indent = Cm(-0.5)
+    elif indent is not None:
+        fmt.first_line_indent = indent
+    write(paragraph, text, size=size, bold=bold)
+    return paragraph
 
 
 def split_row(line):
@@ -99,56 +80,55 @@ def is_separator(line):
     return bool(re.fullmatch(r"\|[\s:|-]+\|", line.strip())) and "-" in line
 
 
-def add_paragraph(doc, text, *, size=BODY_SIZE, bold=False, color=None,
-                  align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent=None,
-                  space_before=0, space_after=6, line_spacing=1.5):
-    paragraph = doc.add_paragraph()
-    fmt = paragraph.paragraph_format
-    fmt.alignment = align
-    fmt.space_before = Pt(space_before)
-    fmt.space_after = Pt(space_after)
-    fmt.line_spacing = line_spacing
-    if indent is not None:
-        fmt.first_line_indent = indent
-    add_rich_text(paragraph, text, size=size, bold=bold, color=color)
-    return paragraph
-
-
 def add_table(doc, rows):
     header, body = rows[0], rows[1:]
     table = doc.add_table(rows=1, cols=len(header))
     table.style = "Table Grid"
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    table.autofit = True
 
     for cell, text in zip(table.rows[0].cells, header):
-        shade(cell, HEADER_FILL)
         paragraph = cell.paragraphs[0]
         paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
         paragraph.paragraph_format.space_after = Pt(2)
-        add_rich_text(paragraph, text, size=TABLE_SIZE, bold=True, color=ACCENT)
+        write(paragraph, text, size=CELL, bold=True)
 
-    # Repeat the header when a long table spans several pages.
-    tr_pr = table.rows[0]._tr.get_or_add_trPr()
-    tr_pr.append(OxmlElement("w:tblHeader"))
+    # Repeat the header row when the table runs onto the next page.
+    table.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
 
-    for index, row in enumerate(body):
+    for row in body:
         row = row + [""] * (len(header) - len(row))
-        cells = table.add_row().cells
-        for cell, text in zip(cells, row[: len(header)]):
-            if index % 2 == 1:
-                shade(cell, STRIPE_FILL)
+        for cell, text in zip(table.add_row().cells, row[: len(header)]):
             paragraph = cell.paragraphs[0]
-            paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
             paragraph.paragraph_format.space_after = Pt(2)
-            add_rich_text(paragraph, text, size=TABLE_SIZE)
+            write(paragraph, text, size=CELL)
+
+    doc.add_paragraph().paragraph_format.space_after = Pt(4)
     return table
+
+
+def page_numbers(section):
+    paragraph = section.footer.paragraphs[0]
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = paragraph.add_run()
+    set_font(run, Pt(11))
+    for tag, attr, value in (
+        ("w:fldChar", "w:fldCharType", "begin"),
+        ("w:instrText", None, "PAGE"),
+        ("w:fldChar", "w:fldCharType", "end"),
+    ):
+        element = OxmlElement(tag)
+        if attr:
+            element.set(qn(attr), value)
+        else:
+            element.set(qn("xml:space"), "preserve")
+            element.text = value
+        run._element.append(element)
 
 
 def configure(doc):
     normal = doc.styles["Normal"]
     normal.font.name = FONT
-    normal.font.size = BODY_SIZE
+    normal.font.size = BODY
     normal.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
     normal.element.rPr.rFonts.set(qn("w:cs"), FONT)
 
@@ -157,10 +137,9 @@ def configure(doc):
     section.page_height = Cm(29.7)
     section.left_margin = Cm(3)
     section.right_margin = Cm(2)
-    section.top_margin = Cm(2.5)
-    section.bottom_margin = Cm(2.5)
-    add_page_numbers(section)
-    return section
+    section.top_margin = Cm(2)
+    section.bottom_margin = Cm(2)
+    page_numbers(section)
 
 
 def build():
@@ -168,10 +147,7 @@ def build():
     configure(doc)
 
     lines = SOURCE.read_text(encoding="utf-8").split("\n")
-    in_title_block = True
-    seen_first_section = False
     i = 0
-
     while i < len(lines):
         line = lines[i].strip()
 
@@ -188,80 +164,23 @@ def build():
             add_table(doc, rows)
             continue
 
-        if line.startswith("---"):
-            if in_title_block:
-                in_title_block = False
-            i += 1
-            continue
-
         if line.startswith("### "):
-            add_paragraph(
-                doc, line[4:], bold=True, align=WD_ALIGN_PARAGRAPH.LEFT,
-                space_before=11, space_after=6, line_spacing=1.15,
-            )
-            i += 1
-            continue
-
-        if line.startswith("## "):
-            text = line[3:]
-            if in_title_block:
-                add_paragraph(
-                    doc, text, size=Pt(13.5), bold=True, color=ACCENT,
-                    align=WD_ALIGN_PARAGRAPH.CENTER, line_spacing=1.15,
-                )
-            else:
-                if re.match(r"^\d+\.\s", text):
-                    if seen_first_section:
-                        doc.add_page_break()
-                    seen_first_section = True
-                add_paragraph(
-                    doc, text, size=Pt(14.5), bold=True, color=ACCENT,
-                    align=WD_ALIGN_PARAGRAPH.LEFT, space_before=14,
-                    space_after=9, line_spacing=1.15,
-                )
-            i += 1
-            continue
-
-        if line.startswith("# "):
-            add_paragraph(
-                doc, line[2:], size=Pt(17), bold=True, color=ACCENT,
-                align=WD_ALIGN_PARAGRAPH.CENTER, space_before=24,
-                space_after=8, line_spacing=1.15,
-            )
-            i += 1
-            continue
-
-        if line.startswith("*") and line.endswith("*") and not line.startswith("**"):
-            add_paragraph(
-                doc, line, size=Pt(12), align=WD_ALIGN_PARAGRAPH.CENTER,
-                space_before=5, space_after=12, line_spacing=1.15,
-            )
-            i += 1
-            continue
-
-        numbered = re.match(r"^(\d+)\.\s+(.*)", line)
-        if numbered:
-            add_paragraph(
-                doc, f"{numbered.group(1)}. {numbered.group(2)}",
-                indent=Cm(1), space_after=4, line_spacing=1.4,
-            )
-            i += 1
-            continue
-
-        if line.startswith("- "):
-            add_paragraph(
-                doc, f"\u2022 {line[2:]}", indent=Cm(1),
-                space_after=4, line_spacing=1.4,
-            )
-            i += 1
-            continue
-
-        if in_title_block:
-            add_paragraph(doc, line, align=WD_ALIGN_PARAGRAPH.CENTER, line_spacing=1.15)
-        elif line.startswith("**") and line.endswith("**"):
-            add_paragraph(doc, line)
+            para(doc, line[4:], bold=True, align=WD_ALIGN_PARAGRAPH.LEFT,
+                 before=8, after=4, spacing=1.15)
+        elif line.startswith("## "):
+            para(doc, line[3:], size=Pt(13.5), bold=True,
+                 align=WD_ALIGN_PARAGRAPH.LEFT, before=12, after=6, spacing=1.15)
+        elif line.startswith("# "):
+            para(doc, line[2:], size=Pt(15), bold=True,
+                 align=WD_ALIGN_PARAGRAPH.CENTER, after=4, spacing=1.15)
+        elif re.match(r"^\d+\.\s", line):
+            para(doc, line, hanging=True, after=3)
+        elif line.startswith("- "):
+            para(doc, f"\u2022 {line[2:]}", hanging=True, after=3)
+        elif i > 0 and lines[i - 1].strip().startswith("# "):
+            para(doc, line, align=WD_ALIGN_PARAGRAPH.CENTER, after=12, spacing=1.15)
         else:
-            add_paragraph(doc, line, indent=Cm(1))
+            para(doc, line, indent=Cm(1))
         i += 1
 
     doc.save(OUTPUT)
